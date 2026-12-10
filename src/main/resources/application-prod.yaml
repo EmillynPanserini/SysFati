@@ -6,11 +6,12 @@ server:
     session:
       cookie:
         secure: true
-  error:
-    include-message: never
-    include-stacktrace: never
 
 spring:
+  web:
+    error:
+      include-message: never
+      include-stacktrace: never
   datasource:
     url: ${DB_URL}
     username: ${DB_USERNAME}
