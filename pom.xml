@@ -5,7 +5,7 @@
     <parent>
         <groupId>org.springframework.boot</groupId>
         <artifactId>spring-boot-starter-parent</artifactId>
-        <version>4.1.2</version>
+        <version>4.1.3</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
     <groupId>br.com.sysfati</groupId>
@@ -28,6 +28,10 @@
     </scm>
     <properties>
         <java.version>21</java.version>
+        <!-- Tomcat 11.0.29 corrige os CVEs publicados após a 11.0.27 (o Spring Boot 4.1.3 ainda traz a 11.0.27). -->
+        <tomcat.version>11.0.29</tomcat.version>
+        <!-- PostgreSQL JDBC 42.7.15 corrige os avisos de segurança publicados para a 42.7.14. -->
+        <postgresql.version>42.7.15</postgresql.version>
     </properties>
     <dependencies>
         <dependency>
