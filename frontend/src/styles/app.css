@@ -224,3 +224,9 @@ dialog::backdrop { background: #1018279c; }
 .demo-banner .demo-credit { margin-left: auto; }
 .demo-banner a { color: inherit; font-weight: 600; text-decoration: underline; }
 @media (max-width: 640px) { .demo-banner .demo-credit { margin-left: 0; } }
+
+/* Aviso da versão de portfólio (só na build hospedada). */
+.portfolio-note { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px var(--space-4); padding: 12px 24px; font-size: .75rem; color: var(--text-secondary); }
+.auth-panel .portfolio-note { padding: var(--space-4) 0 0; }
+.portfolio-note p { margin: 0; }
+.portfolio-note a { color: inherit; text-decoration: underline; }

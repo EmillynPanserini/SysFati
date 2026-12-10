@@ -1,0 +1,152 @@
+SysFati - Versão completa hospedada gratuitamente (Render Free + Neon Free)
+==========================================================================
+
+O que é
+-------
+Branch deploy-demo. A imagem Docker roda o SysFati completo com os perfis "prod,cloud":
+- interface original: login, cadastro normal e troca de senha;
+- cada usuário cadastra e mantém as próprias empresas;
+- todas as funcionalidades contábeis;
+- dados permanentes, sem limpeza automática;
+- banco inicialmente vazio.
+O perfil prod vale integralmente: erros sem detalhes internos, cookie Secure, Flyway estrito e Hibernate validate.
+O perfil cloud acrescenta apenas o necessário:
+- porta do Render;
+- confiança no proxy validada contra cabeçalhos forjados;
+- ajustes para 512 MB;
+- limites de uso compatíveis com os planos gratuitos;
+- /api/v1/saude, que responde sem consultar o banco.
+O rodapé mostra um aviso de portfólio e o crédito à desenvolvedora.
+O perfil demo (contas temporárias e dados fictícios) continua no código, mas fica completamente desativado.
+Os perfis cloud e demo juntos são recusados na inicialização.
+
+Endereço: https://sysfati-demo.onrender.com (serviço gratuito já existente no Render).
+
+Limitações (leia antes de divulgar)
+-----------------------------------
+- Recuperação de senha:
+  - não existe. Quem esquecer a senha perde o acesso à conta e aos dados;
+  - o usuário logado pode trocar a senha em "Conta".
+- Disponibilidade:
+  - o Render Free dorme após 15 min sem acesso, e o primeiro acesso depois disso leva cerca de 1 min;
+  - são 750 h/mês por workspace;
+  - o Render pode reiniciar o serviço a qualquer momento, e as sessões abertas se perdem;
+  - o Neon suspende o banco após 5 min ocioso, e a primeira consulta leva alguns segundos;
+  - acima de 100 CU-hora/mês ou de 5 GB de tráfego, o Neon suspende o banco até o mês seguinte. Nada é apagado.
+- Armazenamento:
+  - o Neon Free oferece 1 GB por projeto;
+  - a aplicação recusa cadastros e escritas a partir de 800 MB (CLOUD_LIMITE_BANCO_MB), e as consultas continuam;
+  - o plano gratuito não tem backup gerenciado além do histórico de restauração de 6 h do Neon.
+- Limites de uso:
+  - por usuário: 10 empresas, 5.000 lançamentos, 30.000 partidas, 500 produtos, 2.000 contas contábeis e
+    120 escritas por minuto;
+  - cadastro: até 40 novos cadastros por hora (teto global) e 300 usuários no total;
+  - por endereço: 30 cadastros e 60 logins por minuto, compatível com uma turma atrás do mesmo NAT.
+  Tudo é configurável pelas variáveis da seção 2.2.
+- Uso: versão de portfólio, não destinada a dados contábeis reais.
+
+1. Neon (banco)
+---------------
+1.1 Projeto SysFati (steep-lake-60782369), branch production.
+    - O banco novo e vazio sysfati_cloud já foi criado.
+    - O banco anterior (neondb) foi preservado e não é mais usado. Pode ser mantido ou apagado no futuro, a seu critério.
+
+1.2 Papel restrito (privilégio mínimo):
+    - a aplicação não usa o neondb_owner, porque os papéis criados pelo console do Neon recebem privilégios
+      administrativos (neon_superuser);
+    - crie um papel comum pelo SQL Editor do console.
+    a) Gere uma senha forte no seu computador. Ela vai para a área de transferência e não aparece na tela:
+
+       $b = New-Object byte[] 32; [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b); [Convert]::ToBase64String($b).TrimEnd('=').Replace('+','-').Replace('/','_') | Set-Clipboard
+
+    b) No console do Neon, abra "SQL Editor", selecione o banco sysfati_cloud e execute o bloco abaixo, colando a
+       senha no lugar de COLE_A_SENHA. Não salve a consulta no histórico com a senha.
+
+       CREATE ROLE sysfati_app LOGIN PASSWORD 'q6XHHmX4KZ56hRQc8rYvoWRop4r2hpxnyqmyRYod9XQ'
+           NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 5;
+       REVOKE ALL ON DATABASE sysfati_cloud FROM PUBLIC;
+       GRANT CONNECT, TEMPORARY ON DATABASE sysfati_cloud TO sysfati_app;
+       REVOKE ALL ON SCHEMA public FROM PUBLIC;
+       GRANT USAGE, CREATE ON SCHEMA public TO sysfati_app;
+
+       Resultado:
+       - sysfati_app só alcança o banco sysfati_cloud;
+       - cria e é dona apenas das tabelas da V1, via Flyway na primeira inicialização;
+       - não cria bancos nem papéis e não contorna segurança em nível de linha.
+
+    c) Opcional, para impedir que sysfati_app conecte ao banco anterior. O neondb_owner continua conectando:
+
+       REVOKE CONNECT ON DATABASE neondb FROM PUBLIC;
+
+1.3 Monte a URL JDBC.
+    - Use o host da conexão DIRETA: em "Connect", desmarque "Connection pooling"; o host não pode conter "-pooler".
+    - A verificação completa do certificado usa o truststore padrão do Java:
+
+    jdbc:postgresql://HOST/sysfati_cloud?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory&channelBinding=require
+
+    Usuário e senha vão em variáveis separadas, nunca na URL nem no repositório.
+
+2. Render (serviço existente sysfati-demo)
+------------------------------------------
+2.1 Não crie outro serviço. Abra o serviço sysfati-demo em https://dashboard.render.com:
+    - Settings: confirme Branch "deploy-demo", Runtime "Docker", Instance Type "Free" e Health Check Path
+      "/api/v1/saude";
+    - se o serviço foi criado por Blueprint, o render.yaml desta branch já traz esses valores.
+2.2 Em "Environment", ajuste as variáveis e salve sem implantar ainda:
+    Obrigatórias:
+    - SPRING_PROFILES_ACTIVE = prod,cloud (troque o valor antigo prod,demo)
+    - DB_URL (secreta) = a URL do passo 1.3 (banco sysfati_cloud)
+    - DB_USERNAME (secreta) = sysfati_app
+    - DB_PASSWORD (secreta) = a senha gerada no passo 1.2
+    Remova as variáveis da demonstração, se existirem:
+    - DEMO_MAX_CONTAS_ATIVAS
+    - DEMO_MAX_CONTAS_POR_HORA
+    - DEMO_LIMITE_BANCO_MB
+    - DEMO_PROXIES_CONFIAVEIS
+    Opcionais (o padrão já é seguro):
+    - DB_POOL_MAX (3)
+    - CLOUD_MAX_CADASTROS_POR_HORA (40)
+    - CLOUD_MAX_USUARIOS (300)
+    - CLOUD_LIMITE_BANCO_MB (800)
+    - PROXIES_CONFIAVEIS: expressão regular dos proxies internos. O padrão cobre as redes privadas.
+    Não informe PORT: o Render define.
+2.3 Envie a branch deploy-demo ao GitHub (commit e push pelo IntelliJ).
+    - O autoDeploy inicia o build. Se não iniciar, use "Manual Deploy > Deploy latest commit".
+    - O primeiro deploy aplica a V1 no sysfati_cloud.
+    - Resultado esperado no log:
+      - The following 2 profiles are active: "prod", "cloud"
+      - Successfully applied 1 migration ... now at version v1
+      - Started SysFatiApplication
+2.4 Verifique:
+    a) https://sysfati-demo.onrender.com/api/v1/saude responde {"status":"UP"}. Se a aplicação subiu, a conexão
+       SSL verify-full com o Neon funcionou.
+    b) A tela é a de login original, com "Criar conta", sem botão de demonstração, e o rodapé tem o aviso de
+       portfólio.
+    c) Cadastre dois usuários em janelas anônimas diferentes. Cada um cria uma empresa e não vê a do outro.
+
+3. Atualizações
+---------------
+Cada push na branch deploy-demo gera um novo deploy. A branch main, a tag v1.0.0 e o pacote local não são afetados.
+
+4. Segurança
+------------
+- Cadastro público:
+  - resposta genérica para e-mail já existente;
+  - senha de 15 a 128 caracteres com hash PBKDF2;
+  - limites por endereço e teto global.
+- Sessão:
+  - cookie HttpOnly, Secure e SameSite=Lax;
+  - token CSRF;
+  - novo identificador de sessão a cada login;
+  - expiração após 30 min de inatividade;
+  - a troca de senha revoga as sessões anteriores.
+- Força bruta: limite de falhas de login por e-mail e por endereço.
+- Isolamento: cada empresa pertence a um único usuário e todas as consultas e escritas verificam o titular.
+- Proxy: o endereço do visitante vem do X-Forwarded-For somente quando a conexão chega de um proxy interno
+  confiável. O valor forjado pelo visitante à esquerda do cabeçalho é ignorado.
+- Banco: papel sem privilégios administrativos e restrito ao banco sysfati_cloud, com SSL verify-full.
+
+5. Desligar
+-----------
+- Render: Settings > Suspend.
+- Neon: os bancos permanecem até você apagá-los.

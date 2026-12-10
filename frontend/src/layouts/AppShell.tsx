@@ -8,6 +8,7 @@ import { useSession } from '../features/auth/session'
 import { ContextPicker } from '../features/companies/Calendar'
 import { useCompanyContext } from '../features/companies/context'
 import { DemoBanner, useDemo } from '../features/demo/demo'
+import { PortfolioNote } from '../features/cloud/PortfolioNote'
 
 const groups = [
   ['Livros Contábeis', [['/relatorios?tipo=diario', 'Livro Diário'], ['/relatorios?tipo=razao', 'Livro Razão'], ['/lancamentos', 'Consultar lançamentos']]],
@@ -61,5 +62,6 @@ export function AppShell() {
         <main ref={main} id="conteudo" tabIndex={-1}><Outlet /></main>
       </div>
     </div>
+    <PortfolioNote />
   </div></NewEntryContext>
 }

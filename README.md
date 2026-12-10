@@ -4,9 +4,9 @@ Sistema contábil educacional com escrituração única, livros, demonstrações
 
 Créditos ao LEX por ajudar na resolução do sistema, Pedro Vitor Ferreira Martins.
 
-## Demonstração
+## Versão online
 
-Demonstração online com dados fictícios: [https://sysfati-demo.onrender.com](https://sysfati-demo.onrender.com) (endereço provisório; o serviço gratuito pode levar cerca de um minuto para acordar). A configuração de hospedagem está em `DEPLOY-DEMO.txt`.
+Versão completa de portfólio: [https://sysfati-demo.onrender.com](https://sysfati-demo.onrender.com). Crie sua conta para usar; não utilize dados contábeis reais e guarde sua senha (não há recuperação). O serviço gratuito pode levar cerca de um minuto para acordar. Hospedagem e limitações em `DEPLOY-CLOUD.txt`.
 
 ## Licença
 

@@ -1,7 +1,7 @@
 package br.com.sysfati.security;
 
 import br.com.sysfati.api.ApiContabil;
-import br.com.sysfati.demo.SaudeDemonstracao;
+import br.com.sysfati.hospedagem.SaudeHospedagem;
 import br.com.sysfati.domain.contabil.entity.Usuario;
 import br.com.sysfati.domain.contabil.repository.UsuarioRepository;
 import br.com.sysfati.security.AuditoriaAutenticacao.Acao;
@@ -122,11 +122,14 @@ class SegurancaWeb {
                                   UsuarioRepository usuarios, AuditoriaAutenticacao auditoria,
                                   LimiteAutenticacao limite, ConfiguracaoLimitesAutenticacao configLimites,
                                   JsonMapper json, ObjectProvider<DistribuicaoSpa> spa,
-                                  ObjectProvider<CotasDemonstracao> demonstracao) throws Exception {
+                                  ObjectProvider<FiltroCotas> cotas, ObjectProvider<SaudeHospedagem> saude,
+                                  ObjectProvider<AcessoDemonstracao> demonstracao) throws Exception {
         var rotasApi = ApiContabil.rotas();
         var distribuicaoSpa = spa.getIfAvailable();
-        // Somente com o perfil "demo": fora dele o bean não existe e nenhuma rota abaixo é liberada.
-        var cotasDemonstracao = demonstracao.getIfAvailable();
+        // Somente nos perfis de hospedagem ("cloud" ou "demo"): fora deles os beans não existem e nada muda.
+        var cotasHospedagem = cotas.getIfAvailable();
+        boolean saudeHospedagem = saude.getIfAvailable() != null;
+        boolean acessoDemonstracao = demonstracao.getIfAvailable() != null;
         RequestMatcher recursosPublicos = distribuicaoSpa == null
                 ? request -> false : distribuicaoSpa.recursosPublicos();
         var logoutPost = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, BASE + "/logout");
@@ -157,12 +160,14 @@ class SegurancaWeb {
                             }
                         }))
                 .authorizeHttpRequests(acesso -> {
-                    if (cotasDemonstracao != null) {
+                    if (acessoDemonstracao) {
                         // Demonstração: contas só pelo acesso temporário; o cadastro manual fica fechado.
                         acesso.requestMatchers(HttpMethod.POST, BASE + "/cadastro").denyAll()
                                 .requestMatchers(HttpMethod.GET, BASE + "/demo").permitAll()
-                                .requestMatchers(HttpMethod.POST, BASE + "/demo").permitAll()
-                                .requestMatchers(HttpMethod.GET, SaudeDemonstracao.CAMINHO).permitAll();
+                                .requestMatchers(HttpMethod.POST, BASE + "/demo").permitAll();
+                    }
+                    if (saudeHospedagem) {
+                        acesso.requestMatchers(HttpMethod.GET, SaudeHospedagem.CAMINHO).permitAll();
                     }
                     acesso
                         .requestMatchers(HttpMethod.GET, BASE + "/csrf").permitAll()
@@ -190,10 +195,10 @@ class SegurancaWeb {
                     @Override
                     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                                     FilterChain cadeia) throws ServletException, IOException {
-                        if (cotasDemonstracao == null) {
+                        if (cotasHospedagem == null) {
                             cadeia.doFilter(request, response);
                         } else {
-                            cotasDemonstracao.filtrar(request, response, cadeia);
+                            cotasHospedagem.filtrar(request, response, cadeia);
                         }
                     }
                 }, CsrfFilter.class)

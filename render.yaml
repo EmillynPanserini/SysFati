@@ -1,4 +1,5 @@
-# Blueprint do Render para a demonstração pública (plano gratuito). Ver DEPLOY-DEMO.txt.
+# Blueprint do Render para a versão completa hospedada (plano gratuito). Ver DEPLOY-CLOUD.txt.
+# O nome sysfati-demo é mantido porque é o serviço já existente (https://sysfati-demo.onrender.com).
 # As credenciais do banco NÃO ficam aqui: são informadas no painel do Render (sync: false).
 services:
   - type: web
@@ -13,7 +14,7 @@ services:
     healthCheckPath: /api/v1/saude
     envVars:
       - key: SPRING_PROFILES_ACTIVE
-        value: prod,demo
+        value: prod,cloud
       - key: DB_URL
         sync: false
       - key: DB_USERNAME

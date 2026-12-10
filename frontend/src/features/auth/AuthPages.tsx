@@ -7,6 +7,7 @@ import type { Identity } from '../../types/api'
 import { passwordHint, validateEmail, validatePassword } from './credentials'
 import { useSession } from './session'
 import { DemoBanner, useDemo } from '../demo/demo'
+import { PortfolioNote } from '../cloud/PortfolioNote'
 
 export function AuthPage({ register = false }: { register?: boolean }) {
   const session = useSession()
@@ -87,6 +88,7 @@ export function AuthPage({ register = false }: { register?: boolean }) {
         </form>
         <p className="auth-switch">{register ? 'Já tem uma conta?' : 'Primeiro acesso?'}{' '}
           <Link to={register ? '/login' : '/cadastro'} state={{ from: state?.from }}>{register ? 'Entrar' : 'Criar conta'}</Link></p>
+        <PortfolioNote />
       </div>
     </section>
   </main>

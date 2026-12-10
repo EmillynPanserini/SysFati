@@ -4,7 +4,7 @@ import br.com.sysfati.demo.ConfiguracaoDemonstracao;
 import br.com.sysfati.demo.DadosFicticios;
 import br.com.sysfati.demo.LimpezaDemonstracao;
 import br.com.sysfati.demo.ModuloDemonstracao;
-import br.com.sysfati.demo.SaudeDemonstracao;
+import br.com.sysfati.hospedagem.SaudeHospedagem;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -33,7 +33,7 @@ class DemonstracaoAusenteWebTest {
     @Test
     void nenhumComponenteDeDemonstracaoECarregado() {
         for (Class<?> tipo : List.of(ModuloDemonstracao.class, ConfiguracaoDemonstracao.class, DadosFicticios.class,
-                LimpezaDemonstracao.class, SaudeDemonstracao.class, AcessoDemonstracao.class,
+                LimpezaDemonstracao.class, SaudeHospedagem.class, AcessoDemonstracao.class,
                 CotasDemonstracao.class)) {
             assertThat(contexto.getBeanNamesForType(tipo)).as(tipo.getSimpleName()).isEmpty();
         }
