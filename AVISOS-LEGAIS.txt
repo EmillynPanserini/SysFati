@@ -1,0 +1,47 @@
+SysFati 1.0.0 — Avisos legais / Legal notices
+
+Licença do SysFati / SysFati license
+Software proprietário, todos os direitos reservados. Consulte LICENSE.
+Proprietary software, all rights reserved. See LICENSE.
+
+Créditos / Credits
+O SysFati contou com a colaboração do projeto LEX, por intermédio de
+Pedro Vitor Ferreira Martins. A autorização do titular do LEX para o uso
+de elementos originados desse projeto foi confirmada pela responsável
+pelo SysFati.
+SysFati received contributions from the LEX project, through Pedro Vitor
+Ferreira Martins. The LEX owner's authorization to use elements
+originating from that project was confirmed by the SysFati maintainer.
+
+Componentes de terceiros / Third-party components
+Os componentes abaixo permanecem sob as suas próprias licenças, que
+prevalecem sobre o aviso do SysFati no que se refere a cada um deles.
+The components below remain under their own licenses.
+
+OpenPDF 3.0.6 — LibrePDF/OpenPDF e seus colaboradores.
+Módulos openpdf e openpdf-fonts-extra, utilizados sob a opção MPL 2.0
+do licenciamento duplo MPL 2.0 / LGPL 2.1+.
+Licença: https://www.mozilla.org/MPL/2.0/
+Código-fonte correspondente / Corresponding source code:
+https://github.com/LibrePDF/OpenPDF/tree/3.0.6
+Os módulos distribuídos preservam os avisos e textos de licença dos JARs originais.
+
+Liberation Sans, incluída em openpdf-fonts-extra.
+Digitized data copyright (c) 2010 Google Corporation,
+com os nomes reservados Arimo, Tinos e Cousine.
+Copyright (c) 2012 Red Hat, Inc., com o nome reservado Liberation.
+Distribuída sob a SIL Open Font License 1.1.
+A licença integral acompanha o módulo em liberation/LICENSE.
+
+Inter (@fontsource-variable/inter 5.3.0) — SIL Open Font License 1.1,
+texto integral em licencas/inter-OFL.txt (interface web).
+
+Bibliotecas JavaScript da interface (React, React Router, TanStack Query,
+lucide-react e outras; licenças MIT e ISC): avisos em licencas/dependencias.txt.
+
+Bibliotecas Java incluídas no JAR (Spring Boot, Hibernate, Flyway Community,
+driver PostgreSQL, Apache POI, Jackson, Logback e dependências; licenças
+Apache 2.0, BSD, MIT, EPL 2.0/EDL 1.0 e outras) preservam seus avisos e
+licenças dentro dos respectivos arquivos em BOOT-INF/lib. Nas bibliotecas com
+licenciamento duplo, o SysFati as utiliza sob a opção permissiva
+(Logback: EPL 2.0; Jakarta Annotation/Transaction: EPL 2.0).

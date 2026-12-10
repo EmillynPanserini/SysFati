@@ -1,0 +1,34 @@
+:root {
+  --sysfati-primary: #18181B;
+  --sysfati-bg: #FAFAFA;
+  --sysfati-accent: #0D9488;
+  --sysfati-text: #18181B;
+  --text-secondary: #505c70;
+  --surface: #fff;
+  --surface-soft: #f7f8fb;
+  --border: #E4E4E7;
+  --control-border: #64748b;
+  --success: #166534;
+  --success-bg: #eaf6ec;
+  --warning: #823e13;
+  --warning-bg: #fff3de;
+  --danger: #a32121;
+  --danger-bg: #fff0ee;
+  --info: #21416d;
+  --info-bg: #edf4ff;
+  --focus: #2563eb;
+  --font: 'Inter Variable', system-ui, sans-serif;
+  --font-display: 'Inter Variable', system-ui, sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius: 8px;
+  --radius-panel: 14px;
+  --shadow-dialog: 0 16px 48px #11182730;
+  --control-height: 44px;
+  --content-width: 1280px;
+}

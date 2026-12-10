@@ -1,0 +1,15 @@
+Componentes da exportação PDF do SysFati
+
+OpenPDF 3.0.6 — LibrePDF/OpenPDF e seus colaboradores.
+Módulos openpdf e openpdf-fonts-extra, utilizados sob a opção MPL 2.0
+do licenciamento duplo MPL 2.0 / LGPL 2.1+.
+Licença: https://www.mozilla.org/MPL/2.0/
+Código-fonte correspondente: https://github.com/LibrePDF/OpenPDF/tree/3.0.6
+Os módulos distribuídos preservam os avisos e textos de licença dos JARs originais.
+
+Liberation Sans, incluída em openpdf-fonts-extra.
+Digitized data copyright (c) 2010 Google Corporation,
+com os nomes reservados Arimo, Tinos e Cousine.
+Copyright (c) 2012 Red Hat, Inc., com o nome reservado Liberation.
+Distribuída sob a SIL Open Font License 1.1.
+A licença integral acompanha o módulo em liberation/LICENSE.

@@ -1,0 +1,63 @@
+HELP.md
+target/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/
+
+### Environment variables and secrets ###
+.env
+.env.*
+!.env.example
+
+### Logs ###
+*.log
+
+### Token Savior (índice local) ###
+.token-savior-cache.json
+
+### Claude Code (arquivos locais e temporários) ###
+# Versionáveis: CLAUDE.md e .claude/settings.json (regras de segurança compartilhadas).
+.claude/settings.local.json
+.claude/*.local.*
+.claude/todos/
+.claude/projects/
+.claude/shell-snapshots/
+.claude/statsig/
+.claude/worktrees/
+.claude/scheduled_tasks.lock
+CLAUDE.local.md
+
+# Documentação interna não publicada
+/docs/
+
+# Somente o README.md é publicado entre os arquivos Markdown
+*.md
+!/README.md

@@ -1,0 +1,78 @@
+.account-filters, .ledger-section {
+  min-width: 0;
+  display: grid;
+  gap: var(--space-4);
+}
+.account-filters { max-width: 750px; }
+.account-two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.account-picker { display: grid; gap: var(--space-3); }
+.clean-fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.ledger-summary {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--surface-soft);
+  border-radius: var(--radius);
+}
+.ledger-summary .facts, .ledger-figures {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
+}
+.ledger-summary p { color: var(--text-secondary); font-size: .875rem; font-weight: 650; }
+.ledger-account { display: flex; gap: var(--space-2); align-items: center; }
+.ledger-account .button { flex: none; }
+.account-code, .money, .ledger-summary dd, .ledger-figures dd { font-variant-numeric: tabular-nums; }
+.account-code { font-weight: 650; margin-inline-end: 6px; }
+.money { text-align: end; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ledger-total { font-weight: 650; background: var(--surface-soft); }
+.ledger-history { white-space: pre-wrap; overflow-wrap: anywhere; }
+th .ledger-history, td.ledger-history { min-width: 160px; }
+#conteudo > * { min-width: 0; }
+.operation-stack { display: grid; gap: var(--space-5); }
+.operation-stack > * { min-width: 0; }
+.operation-figures > div {
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--surface-soft);
+}
+.operation-figures dd { font-size: 1.125rem; }
+.operation-figures .money { white-space: normal; }
+.operation-reference { display: inline-flex; align-items: center; min-height: 24px; }
+.audit-reference { overflow-wrap: anywhere; }
+.audit-detail { display: grid; gap: var(--space-2); padding-block: var(--space-3); }
+.audit-detail h2 { font-size: .9375rem; }
+.audit-fields { margin: 0; display: grid; gap: var(--space-1); }
+.audit-fields dt { font-weight: 650; }
+.audit-fields dd { margin: 0; overflow-wrap: anywhere; }
+@media (width <= 540px) {
+  .account-two { grid-template-columns: minmax(0, 1fr); }
+}
+.numeric-head { text-align: end; }
+.razao-summary dl {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); margin: 0;
+  padding: var(--space-4); background: var(--surface-soft); border-radius: var(--radius);
+}
+.razao-summary dl > div {
+  display: grid; justify-items: center; align-content: start; gap: var(--space-1); text-align: center; min-width: 0;
+}
+.razao-summary dt { color: var(--text-secondary); font-size: .875rem; font-weight: 650; }
+.razao-summary dd { margin: 0; display: grid; justify-items: center; gap: var(--space-1); }
+.razao-summary dd span { font-size: 1.125rem; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.razao-summary small { color: var(--text-secondary); min-height: 1.25em; line-height: 1.25; }
+@media (width <= 600px) {
+  .razao-summary dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* Livro Diário (F7): tabela única; em telas estreitas, Data, Débito e Crédito entram na célula do histórico. */
+.journal .journal-compact { display: none; }
+@media (width <= 540px) {
+  .journal :is(th, td):is(:nth-child(2), :nth-child(4), :nth-child(5), :nth-child(7)) { display: none; }
+  .journal .journal-compact { display: block; overflow-wrap: break-word; }
+  .journal .journal-action { margin-top: var(--space-2); }
+  .journal .journal-compact span { color: var(--sysfati-text); }
+  .journal :is(th, td) { padding: 10px 8px; }
+  .journal td:nth-child(3) { overflow-wrap: break-word; }
+  .journal .money { white-space: nowrap; }
+}
