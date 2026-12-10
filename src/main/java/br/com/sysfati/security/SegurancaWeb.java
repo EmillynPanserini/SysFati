@@ -1,6 +1,7 @@
 package br.com.sysfati.security;
 
 import br.com.sysfati.api.ApiContabil;
+import br.com.sysfati.demo.SaudeDemonstracao;
 import br.com.sysfati.domain.contabil.entity.Usuario;
 import br.com.sysfati.domain.contabil.repository.UsuarioRepository;
 import br.com.sysfati.security.AuditoriaAutenticacao.Acao;
@@ -120,9 +121,12 @@ class SegurancaWeb {
                                   HttpSessionCsrfTokenRepository csrf, CookieClearingLogoutHandler cookie,
                                   UsuarioRepository usuarios, AuditoriaAutenticacao auditoria,
                                   LimiteAutenticacao limite, ConfiguracaoLimitesAutenticacao configLimites,
-                                  JsonMapper json, ObjectProvider<DistribuicaoSpa> spa) throws Exception {
+                                  JsonMapper json, ObjectProvider<DistribuicaoSpa> spa,
+                                  ObjectProvider<CotasDemonstracao> demonstracao) throws Exception {
         var rotasApi = ApiContabil.rotas();
         var distribuicaoSpa = spa.getIfAvailable();
+        // Somente com o perfil "demo": fora dele o bean não existe e nenhuma rota abaixo é liberada.
+        var cotasDemonstracao = demonstracao.getIfAvailable();
         RequestMatcher recursosPublicos = distribuicaoSpa == null
                 ? request -> false : distribuicaoSpa.recursosPublicos();
         var logoutPost = PathPatternRequestMatcher.withDefaults().matcher(HttpMethod.POST, BASE + "/logout");
@@ -152,14 +156,23 @@ class SegurancaWeb {
                                 escreverProblema(res, json, "ACESSO_PROIBIDO", "Acesso proibido. Verifique a sessão e o token CSRF.");
                             }
                         }))
-                .authorizeHttpRequests(acesso -> acesso
+                .authorizeHttpRequests(acesso -> {
+                    if (cotasDemonstracao != null) {
+                        // Demonstração: contas só pelo acesso temporário; o cadastro manual fica fechado.
+                        acesso.requestMatchers(HttpMethod.POST, BASE + "/cadastro").denyAll()
+                                .requestMatchers(HttpMethod.GET, BASE + "/demo").permitAll()
+                                .requestMatchers(HttpMethod.POST, BASE + "/demo").permitAll()
+                                .requestMatchers(HttpMethod.GET, SaudeDemonstracao.CAMINHO).permitAll();
+                    }
+                    acesso
                         .requestMatchers(HttpMethod.GET, BASE + "/csrf").permitAll()
                         .requestMatchers(HttpMethod.POST, BASE + "/cadastro", BASE + "/login").permitAll()
                         .requestMatchers(HttpMethod.GET, BASE + "/me").authenticated()
                         .requestMatchers(HttpMethod.POST, BASE + "/logout", BASE + "/senha").authenticated()
                         .requestMatchers(rotasApi).authenticated()
                         .requestMatchers(recursosPublicos).permitAll()
-                        .anyRequest().denyAll())
+                        .anyRequest().denyAll();
+                })
                 .logout(config -> config
                         .logoutRequestMatcher(request -> logoutPost.matches(request)
                                 && IdentidadeAutenticada.extrair(SecurityContextHolder.getContext()
@@ -173,6 +186,17 @@ class SegurancaWeb {
                 .addFilterAfter(new RevalidarSessao(usuarios), SecurityContextHolderFilter.class)
                 .addFilterBefore(FiltrosAutenticacao.protegerEntrada(limite, configLimites.corpoMaximoBytes()), CsrfFilter.class)
                 .addFilterAfter(FiltrosAutenticacao.contabilizarAposCsrf(limite), CsrfFilter.class)
+                .addFilterAfter(new OncePerRequestFilter() {
+                    @Override
+                    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+                                                    FilterChain cadeia) throws ServletException, IOException {
+                        if (cotasDemonstracao == null) {
+                            cadeia.doFilter(request, response);
+                        } else {
+                            cotasDemonstracao.filtrar(request, response, cadeia);
+                        }
+                    }
+                }, CsrfFilter.class)
                 .build();
     }
 

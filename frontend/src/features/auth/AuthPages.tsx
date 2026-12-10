@@ -6,6 +6,7 @@ import { ApiError } from '../../lib/http'
 import type { Identity } from '../../types/api'
 import { passwordHint, validateEmail, validatePassword } from './credentials'
 import { useSession } from './session'
+import { DemoBanner, useDemo } from '../demo/demo'
 
 export function AuthPage({ register = false }: { register?: boolean }) {
   const session = useSession()
@@ -13,7 +14,37 @@ export function AuthPage({ register = false }: { register?: boolean }) {
   const navigate = useNavigate()
   const { state } = useLocation()
   const blocked = useCooldown(command.retryAt)
+  const demo = useDemo()
   if (session.user) return <Navigate replace to={state?.from?.startsWith('/') && !state.from.startsWith('//') ? state.from : '/'} />
+
+  if (demo) return <>
+    <DemoBanner demo={demo} />
+    <main className="auth-layout">
+      <aside className="auth-brand" aria-label="Sistema Contábil SysFati">
+        <Logo />
+        <p className="brand-copy">Contabilidade<br />na prática.</p>
+        <p className="brand-description">Ambiente de aprendizagem para organizar empresas e acompanhar seus registros contábeis.</p>
+      </aside>
+      <section className="auth-content">
+        <div className="auth-panel">
+          <h1>Conheça o SysFati</h1>
+          <p className="muted">Você recebe uma conta temporária com uma empresa fictícia já escriturada: lançamentos,
+            estoque PEPS, livros e demonstrações. A conta e os dados são apagados em {demo.validadeHoras} horas.</p>
+          {session.notice && <Alert>{session.notice}</Alert>}
+          {command.error != null && <ErrorState error={command.error} />}
+          <form className="form" aria-busy={command.pending} onSubmit={event => void command.run(event, async () => {
+            const user = await session.http.request<Identity>('/auth/demo', { method: 'POST', mode: 'public' })
+            session.start(user)
+          })}>
+            <Button className="auth-submit" type="submit" disabled={command.pending || blocked > 0}>
+              {command.pending ? 'Preparando a demonstração…' : 'Experimentar a demonstração'} <ArrowRight size={18} aria-hidden />
+            </Button>
+          </form>
+          <p className="muted">Não insira dados pessoais nem contábeis reais.</p>
+        </div>
+      </section>
+    </main>
+  </>
 
   return <main className="auth-layout">
     <aside className="auth-brand" aria-label="Sistema Contábil SysFati">
@@ -68,6 +99,7 @@ export function AccountPage() {
   const passwordWait = useCooldown(password.retryAt)
   const logoutWait = useCooldown(logout.retryAt)
   const pending = password.pending || logout.pending
+  const demo = useDemo()
 
   return <>
     <PageHeader title="Minha conta" description="Consulte seus dados de acesso e gerencie sua sessão." />
@@ -80,7 +112,10 @@ export function AccountPage() {
         end('Você saiu da sua conta.')
       })}><Button variant="secondary" type="submit" disabled={pending || logoutWait > 0}><LogOut size={16} aria-hidden />{logout.pending ? 'Saindo…' : 'Sair da conta'}</Button></form>
     </section>
-    <section className="card form-card">
+    {demo ? <section className="card form-card">
+      <h2>Conta temporária</h2>
+      <p className="muted">Esta conta de demonstração não tem senha e será apagada, com todos os dados, em até {demo.validadeHoras} horas após a criação.</p>
+    </section> : <section className="card form-card">
       <h2>Alterar senha</h2>
       <p className="muted">Após a alteração, entre novamente com a nova senha.</p>
       {password.error != null && <ErrorState error={password.error} />}
@@ -96,6 +131,6 @@ export function AccountPage() {
         <PasswordInput name="novaSenha" autoComplete="new-password" label="Nova senha" required hint={passwordHint} error={password.fields.novaSenha} />
         <div><Button type="submit" disabled={pending || passwordWait > 0}>{password.pending ? 'Salvando…' : 'Salvar nova senha'}</Button></div>
       </form>
-    </section>
+    </section>}
   </>
 }

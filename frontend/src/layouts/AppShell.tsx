@@ -7,6 +7,7 @@ import { NewEntryContext } from '../features/accounting/entry-context'
 import { useSession } from '../features/auth/session'
 import { ContextPicker } from '../features/companies/Calendar'
 import { useCompanyContext } from '../features/companies/context'
+import { DemoBanner, useDemo } from '../features/demo/demo'
 
 const groups = [
   ['Livros Contábeis', [['/relatorios?tipo=diario', 'Livro Diário'], ['/relatorios?tipo=razao', 'Livro Razão'], ['/lancamentos', 'Consultar lançamentos']]],
@@ -24,6 +25,7 @@ export function AppShell() {
   const opener = useRef<HTMLButtonElement>(null)
   const [menu, setMenu] = useState(false)
   const [entry, setEntry] = useState(false)
+  const demo = useDemo()
   useLayoutEffect(() => {
     main.current?.focus()
     header.current?.querySelectorAll('details[open]').forEach(item => item.removeAttribute('open'))
@@ -31,6 +33,7 @@ export function AppShell() {
 
   return <NewEntryContext value={() => setEntry(true)}><div className="shell">
     <a className="skip" href="#conteudo">Pular para o conteúdo</a>
+    {demo && <DemoBanner demo={demo} />}
     <header className="app-header" ref={header} onKeyDown={event => {
       if (event.key !== 'Escape') return
       const dropdown = (event.target as HTMLElement).closest('details')

@@ -4,6 +4,10 @@ Sistema contábil educacional com escrituração única, livros, demonstrações
 
 Créditos ao LEX por ajudar na resolução do sistema, Pedro Vitor Ferreira Martins.
 
+## Demonstração
+
+Demonstração online com dados fictícios: [https://sysfati-demo.onrender.com](https://sysfati-demo.onrender.com) (endereço provisório; o serviço gratuito pode levar cerca de um minuto para acordar). A configuração de hospedagem está em `DEPLOY-DEMO.txt`.
+
 ## Licença
 
 Software proprietário: todos os direitos reservados ([LICENSE](LICENSE)). O código está publicado para consulta e não é de código aberto. A autorização do titular do LEX para o uso de elementos originados desse projeto foi confirmada pela responsável pelo SysFati. Componentes de terceiros seguem as próprias licenças, descritas em [AVISOS-LEGAIS.txt](AVISOS-LEGAIS.txt), inclusive a referência ao código-fonte do OpenPDF (MPL 2.0).

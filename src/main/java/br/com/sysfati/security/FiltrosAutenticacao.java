@@ -30,6 +30,8 @@ final class FiltrosAutenticacao {
     private static final RequestMatcher CSRF = rota(HttpMethod.GET, "/csrf");
     private static final List<Post> POSTS = List.of(
             new Post(rota(HttpMethod.POST, "/cadastro"), Rota.CADASTRO),
+            // Rota existente só no perfil demo; fora dele a autorização a recusa (403).
+            new Post(rota(HttpMethod.POST, "/demo"), Rota.CADASTRO),
             new Post(rota(HttpMethod.POST, "/login"), Rota.LOGIN),
             new Post(rota(HttpMethod.POST, "/senha"), Rota.SENHA),
             new Post(rota(HttpMethod.POST, "/logout"), null));
