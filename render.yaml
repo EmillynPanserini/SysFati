@@ -1,0 +1,22 @@
+# Blueprint do Render para a demonstração pública (plano gratuito). Ver DEPLOY-DEMO.txt.
+# As credenciais do banco NÃO ficam aqui: são informadas no painel do Render (sync: false).
+services:
+  - type: web
+    name: sysfati-demo
+    runtime: docker
+    plan: free
+    region: virginia  # Neon em aws-sa-east-1; Virginia é a região do Render mais próxima
+    branch: deploy-demo
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    autoDeploy: true
+    healthCheckPath: /api/v1/saude
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod,demo
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
